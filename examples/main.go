@@ -29,6 +29,8 @@ func main() {
 	console.Log(nil)
 	console.Log(time.Now())
 
+	console.Log("Hi", true, 81, nil)
+
 	user := User{
 		ID:       1,
 		Name:     "John Doe",
@@ -67,6 +69,8 @@ func main() {
 	console.Success("Operation completed successfully!")
 	console.Warn("This is a warning message")
 	console.Error("Something went wrong!")
+
+	console.Info(numbers, user)
 
 	debugData := map[string]interface{}{
 		"user_id":   123,

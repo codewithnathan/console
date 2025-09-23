@@ -21,35 +21,43 @@ const (
 	Bold   = "\033[1m"
 )
 
-func Log(data interface{}) {
-	switch v := data.(type) {
-	case nil:
-		fmt.Printf("%s%snull%s\n", Gray, Bold, Reset)
-	case string:
-		fmt.Printf("%s\"%s\"%s\n", Green, v, Reset)
-	case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:
-		fmt.Printf("%s%v%s\n", Blue, v, Reset)
-	case float32, float64:
-		fmt.Printf("%s%v%s\n", Blue, v, Reset)
-	case bool:
-		if v {
-			fmt.Printf("%s%strue%s\n", Yellow, Bold, Reset)
-		} else {
-			fmt.Printf("%s%sfalse%s\n", Yellow, Bold, Reset)
-		}
-	case time.Time:
-		fmt.Printf("%s%s%s\n", Purple, v.Format("2006-01-02 15:04:05"), Reset)
-	default:
-		jsonBytes, err := json.MarshalIndent(v, "", "  ")
-		if err != nil {
-			fmt.Printf("%sError formatting data: %v%s\n", Red, err, Reset)
-			return
+func Log(data ...interface{}) {
+	for i, val := range data {
+		switch v := val.(type) {
+		case nil:
+			fmt.Printf("%s%snull%s", Gray, Bold, Reset)
+		case string:
+			fmt.Printf("%s\"%s\"%s", Green, v, Reset)
+		case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:
+			fmt.Printf("%s%v%s", Blue, v, Reset)
+		case float32, float64:
+			fmt.Printf("%s%v%s", Blue, v, Reset)
+		case bool:
+			if v {
+				fmt.Printf("%s%strue%s", Yellow, Bold, Reset)
+			} else {
+				fmt.Printf("%s%sfalse%s", Yellow, Bold, Reset)
+			}
+		case time.Time:
+			fmt.Printf("%s%s%s", Purple, v.Format("2006-01-02 15:04:05"), Reset)
+		default:
+			jsonBytes, err := json.MarshalIndent(v, "", "  ")
+			if err != nil {
+				fmt.Printf("%sError formatting data: %v%s", Red, err, Reset)
+				return
+			} else {
+				output := string(jsonBytes)
+				output = colorizeJSON(output)
+				fmt.Print(output)
+			}
 		}
 
-		output := string(jsonBytes)
-		output = colorizeJSON(output)
-		fmt.Println(output)
+		if i < len(data)-1 {
+			fmt.Print(" ")
+		}
 	}
+	fmt.Println()
+
 }
 
 func Table(data interface{}) {
@@ -73,35 +81,35 @@ func Table(data interface{}) {
 	printStructTable(v)
 }
 
-func Info(message interface{}) {
+func Info(message ...interface{}) {
 	timestamp := time.Now().Format("15:04:05")
 	fmt.Printf("%s[%s]%s %sINFO%s %v\n",
 		Gray, timestamp, Reset,
 		Cyan, Reset, message)
 }
 
-func Warn(message interface{}) {
+func Warn(message ...interface{}) {
 	timestamp := time.Now().Format("15:04:05")
 	fmt.Printf("%s[%s]%s %s%sWARN%s %v\n",
 		Gray, timestamp, Reset,
 		Yellow, Bold, Reset, message)
 }
 
-func Error(message interface{}) {
+func Error(message ...interface{}) {
 	timestamp := time.Now().Format("15:04:05")
 	fmt.Printf("%s[%s]%s %s%sERROR%s %v\n",
 		Gray, timestamp, Reset,
 		Red, Bold, Reset, message)
 }
 
-func Success(message interface{}) {
+func Success(message ...interface{}) {
 	timestamp := time.Now().Format("15:04:05")
 	fmt.Printf("%s[%s]%s %s%sSUCCESS%s %v\n",
 		Gray, timestamp, Reset,
 		Green, Bold, Reset, message)
 }
 
-func Debug(label string, data interface{}) {
+func Debug(label string, data ...interface{}) {
 	timestamp := time.Now().Format("15:04:05.000")
 	fmt.Printf("%s[%s]%s %s%sDEBUG%s %s%s:%s\n",
 		Gray, timestamp, Reset,

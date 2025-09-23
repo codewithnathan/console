@@ -102,7 +102,7 @@ func TestTableWithNonSlice(t *testing.T) {
 func TestLogLevels(t *testing.T) {
 	tests := []struct {
 		name string
-		fn   func(interface{})
+		fn   func(...interface{})
 	}{
 		{"Info", Info},
 		{"Warn", Warn},
